@@ -50,6 +50,7 @@ from platforms.preloved import (
     select_preloved_condition,
     select_preloved_colors,
 )
+from platforms.instagram import publish_instagram
 
 from playwright.sync_api import sync_playwright
 
@@ -106,10 +107,40 @@ def login():
 # AUTPOST
 # ==================================================
 
+
 def run(listing, keys):
     data = load_listing(listing)
     files = get_photos(data.get("photos"))
 
+    keys = [key.strip().lower() for key in keys]
+
+    # ==========================================
+    # INSTAGRAM API
+    # ==========================================
+    if "ig" in keys:
+        print("\n" + "=" * 45)
+        print("Instagram Feed Carousel")
+        print("=" * 45)
+
+        try:
+            publish_instagram(data, files)
+        except Exception as e:
+            print("\nGAGAL MEMPROSES INSTAGRAM:")
+            print(e)
+
+        # Instagram sudah diproses melalui API.
+        # Tidak perlu dibuka melalui Chrome.
+        keys = [key for key in keys if key != "ig"]
+
+    # Jika hanya Instagram yang dipilih,
+    # tidak perlu membuka Chrome.
+    if not keys:
+        print("\nSemua platform selesai diproses.")
+        return
+
+    # ==========================================
+    # PLATFORM BROWSER
+    # ==========================================
     print("\nMembuka Chrome dengan remote debugging...")
     print("Pastikan semua jendela Chrome dengan profil autopost sudah ditutup.")
 

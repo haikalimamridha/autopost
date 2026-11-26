@@ -8,3 +8,5 @@ chrome-profile/
 profile/
 __pycache__/
 *.pyc
+
+.env
