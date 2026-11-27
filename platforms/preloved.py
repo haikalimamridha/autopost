@@ -266,11 +266,11 @@ def publish_preloved(page):
 
 def detect_preloved_category(data):
     # Gabungkan informasi produk
-    text = " ".join([
-        str(data.get("title", "")),
-        str(data.get("description", "")),
-        str(data.get("brand", ""))
-    ]).casefold()
+    title = str(data.get("title", "")).casefold()
+    description = str(data.get("description", "")).casefold()
+    brand = str(data.get("brand", "")).casefold()
+
+    text = f"{title} {description} {brand}"
 
     # Tentukan kategori gender
     gender_hint = str(data.get("category", "")).casefold()
@@ -285,11 +285,15 @@ def detect_preloved_category(data):
         print("Gender produk tidak dapat ditentukan.")
         return None
 
-    # Tentukan subkategori berdasarkan kata kunci
+    # Prioritaskan jenis pakaian utama
     category_rules = [
         {
-            "keywords": ["jeans", "denim"],
-            "path": ["Bottoms", "Jeans"]
+            "keywords": ["denim jacket", "jeans jacket", "jacket", "jaket"],
+            "path": ["Outerwear"]
+        },
+        {
+            "keywords": ["hoodie", "sweater", "cardigan", "coat"],
+            "path": ["Outerwear"]
         },
         {
             "keywords": ["shorts", "celana pendek"],
@@ -304,8 +308,8 @@ def detect_preloved_category(data):
             "path": ["Bottoms", "Formal pants"]
         },
         {
-            "keywords": ["jacket", "jaket"],
-            "path": ["Outerwear"]
+            "keywords": ["jeans", "denim pants", "celana jeans"],
+            "path": ["Bottoms", "Jeans"]
         },
         {
             "keywords": ["t-shirt", "kaos", "shirt", "kemeja"],
@@ -315,7 +319,9 @@ def detect_preloved_category(data):
 
     for rule in category_rules:
         if any(keyword in text for keyword in rule["keywords"]):
-            return [gender] + rule["path"]
+            result = [gender] + rule["path"]
+            print("Kategori terdeteksi:", " → ".join(result))
+            return result
 
     print("Jenis produk tidak dikenali.")
     return None

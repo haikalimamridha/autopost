@@ -16,7 +16,12 @@ def publish_instagram(data, files):
             f"Foto ditemukan: {len(files)}"
         )
 
-    caption = data.get("description", "")
+    caption = (
+        f"{data.get('title', '')}\n"
+        f"Size: {data.get('size', '-')}\n\n"
+        f"{data.get('description', '')}\n\n"
+        f"Price: Rp{int(data.get('price', 0)):,}".replace(",", ".")
+    )
 
     print("\n=== DATA INSTAGRAM ===")
     print("Username: 666thrift_id")
